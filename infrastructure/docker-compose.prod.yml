@@ -1,0 +1,50 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    restart: always
+
+  redis:
+    image: redis:7-alpine
+    volumes:
+      - redis_data:/data
+    command: redis-server --appendonly yes
+    restart: always
+
+  qdrant:
+    image: qdrant/qdrant:latest
+    volumes:
+      - qdrant_storage:/qdrant/storage
+    restart: always
+
+  backend:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+    environment:
+      - DATABASE_URL=${DATABASE_URL}
+      - REDIS_URL=${REDIS_URL}
+      - VECTOR_DB_URL=${VECTOR_DB_URL}
+      - DEEPSEEK_API_KEY=${DEEPSEEK_API_KEY}
+      - ENVIRONMENT=production
+      - DEBUG=False
+    volumes:
+      - ./storage:/app/storage
+    depends_on:
+      - postgres
+      - redis
+      - qdrant
+    restart: always
+
+volumes:
+  postgres_data:
+  redis_data:
+  qdrant_storage:
+
