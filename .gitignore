@@ -26,6 +26,11 @@ yarn-error.log*
 .env.local
 .env.*.local
 
+# But allow example files
+!.env.example
+!.env.local.example
+!.env.*.example
+
 # IDE
 .vscode/
 .idea/
